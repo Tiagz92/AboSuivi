@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Sparkles } from "lucide-react";
 
 import type { Subscription } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { findUnsubscribeUrl } from "@/ai/flows/find-unsubscribe-url-flow";
+import { useToast } from "@/hooks/use-toast";
 
 const subscriptionCategories = ["Divertissement", "Travail", "Personnel", "Autre"] as const;
 
@@ -66,6 +68,9 @@ type SubscriptionFormProps = {
 };
 
 export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription }: SubscriptionFormProps) {
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
+
   const form = useForm<SubscriptionFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -101,6 +106,39 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
       }
     }
   }, [subscription, isOpen, form]);
+
+  const handleFindUrl = () => {
+    const serviceName = form.getValues("name");
+    if (!serviceName) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez d'abord entrer le nom de l'abonnement.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const result = await findUnsubscribeUrl({ serviceName });
+        if (result.url) {
+          form.setValue("unsubscribeUrl", result.url);
+          toast({
+            title: "Lien trouvé !",
+            description: "Le lien de désabonnement a été ajouté.",
+          });
+        } else {
+          throw new Error("No URL found");
+        }
+      } catch (error) {
+        toast({
+          title: "Erreur",
+          description: "Impossible de trouver le lien de désabonnement pour ce service.",
+          variant: "destructive",
+        });
+      }
+    });
+  };
 
   const handleSubmit = (values: SubscriptionFormValues) => {
     onSubmit(values);
@@ -213,9 +251,15 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Lien de désabonnement (optionnel)</FormLabel>
-                  <FormControl>
-                    <Input type="url" placeholder="https://..." {...field} />
-                  </FormControl>
+                  <div className="flex gap-2">
+                    <FormControl>
+                      <Input type="url" placeholder="https://..." {...field} />
+                    </FormControl>
+                    <Button type="button" variant="outline" size="icon" onClick={handleFindUrl} disabled={isPending}>
+                      <Sparkles className={cn("h-4 w-4", isPending && "animate-spin")} />
+                      <span className="sr-only">Trouver le lien</span>
+                    </Button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
