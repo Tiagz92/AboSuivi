@@ -1,3 +1,9 @@
+import AboSuiviClient from "./abo-suivi-client";
+
 export default function Home() {
-  return <></>;
+  return (
+    <main>
+      <AboSuiviClient />
+    </main>
+  );
 }

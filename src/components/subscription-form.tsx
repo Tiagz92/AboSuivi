@@ -1,0 +1,175 @@
+"use client"
+
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { CalendarIcon } from "lucide-react";
+
+import type { Subscription } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+const formSchema = z.object({
+  name: z.string().min(2, { message: "Le nom doit contenir au moins 2 caractères." }),
+  price: z.coerce.number().positive({ message: "Le prix doit être un nombre positif." }),
+  renewalDate: z.date({
+    required_error: "Une date de renouvellement est requise.",
+  }),
+});
+
+type SubscriptionFormValues = z.infer<typeof formSchema>;
+
+type SubscriptionFormProps = {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (data: SubscriptionFormValues) => void;
+  subscription: Subscription | null;
+};
+
+export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription }: SubscriptionFormProps) {
+  const form = useForm<SubscriptionFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: '',
+      price: 0,
+      renewalDate: undefined,
+    }
+  });
+
+  useEffect(() => {
+    if (isOpen) {
+      if (subscription) {
+        form.reset({
+          name: subscription.name,
+          price: subscription.price,
+          renewalDate: new Date(subscription.renewalDate),
+        });
+      } else {
+        form.reset({
+          name: '',
+          price: 0,
+          renewalDate: new Date(),
+        });
+      }
+    }
+  }, [subscription, isOpen, form]);
+
+  const handleSubmit = (values: SubscriptionFormValues) => {
+    onSubmit(values);
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{subscription ? "Modifier" : "Ajouter"} un abonnement</DialogTitle>
+          <DialogDescription>
+            Remplissez les détails de votre abonnement ci-dessous.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nom de l'abonnement</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ex: Netflix, Spotify..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Prix Mensuel (€)</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.01" placeholder="Ex: 9.99" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="renewalDate"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Prochaine date de renouvellement</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP", { locale: fr })
+                          ) : (
+                            <span>Choisissez une date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) =>
+                          date < new Date(new Date().setHours(0,0,0,0))
+                        }
+                        initialFocus
+                        locale={fr}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+                <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Annuler</Button>
+                <Button type="submit">Sauvegarder</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
