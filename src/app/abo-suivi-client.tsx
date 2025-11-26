@@ -10,6 +10,7 @@ import { MonthlyTotal } from '@/components/monthly-total';
 import { SubscriptionList } from '@/components/subscription-list';
 import { SubscriptionForm } from '@/components/subscription-form';
 import { SubscriptionsChart } from '@/components/subscriptions-chart';
+import { CategoryChart } from '@/components/category-chart';
 
 export default function AboSuiviClient() {
   const [subscriptions, setSubscriptions] = useLocalStorage<Subscription[]>('abo-suivi-subscriptions', []);
@@ -49,7 +50,7 @@ export default function AboSuiviClient() {
 
   const monthlyTotal = subscriptions.reduce((acc, sub) => acc + Number(sub.price || 0), 0);
 
-  const getChartData = (subscriptions: Subscription[]) => {
+  const getMonthlyChartData = (subscriptions: Subscription[]) => {
     const months = Array.from({ length: 12 }, (_, i) => {
       return addMonths(startOfMonth(new Date()), i);
     });
@@ -70,14 +71,35 @@ export default function AboSuiviClient() {
     });
   };
 
-  const chartData = getChartData(subscriptions);
+  const getCategoryChartData = (subscriptions: Subscription[]) => {
+    const categoryTotals: { [key: string]: number } = {};
+    subscriptions.forEach(sub => {
+      if (!categoryTotals[sub.category]) {
+        categoryTotals[sub.category] = 0;
+      }
+      categoryTotals[sub.category] += sub.price;
+    });
+
+    return Object.entries(categoryTotals).map(([category, total]) => ({
+      name: category,
+      total,
+    }));
+  }
+
+  const monthlyChartData = getMonthlyChartData(subscriptions);
+  const categoryChartData = getCategoryChartData(subscriptions);
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl">
       <AppHeader onAddSubscription={handleAdd} />
       <div className="grid gap-8 mt-8">
         <MonthlyTotal total={monthlyTotal} />
-        {subscriptions.length > 0 && <SubscriptionsChart data={chartData} />}
+        {subscriptions.length > 0 && (
+          <div className="grid md:grid-cols-2 gap-8">
+            <SubscriptionsChart data={monthlyChartData} />
+            <CategoryChart data={categoryChartData} />
+          </div>
+        )}
         <SubscriptionList 
           subscriptions={subscriptions}
           onEdit={handleEdit}
