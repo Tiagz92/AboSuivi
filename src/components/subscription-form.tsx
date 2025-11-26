@@ -34,12 +34,24 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const subscriptionCategories = ["Divertissement", "Travail", "Personnel", "Autre"] as const;
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Le nom doit contenir au moins 2 caractères." }),
   price: z.coerce.number().positive({ message: "Le prix doit être un nombre positif." }),
   renewalDate: z.date({
     required_error: "Une date de renouvellement est requise.",
+  }),
+  category: z.enum(subscriptionCategories, {
+    required_error: "Veuillez sélectionner une catégorie.",
   }),
 });
 
@@ -59,22 +71,28 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
       name: '',
       price: 0,
       renewalDate: undefined,
+      category: undefined,
     }
   });
 
   useEffect(() => {
     if (isOpen) {
       if (subscription) {
+        const category = subscriptionCategories.includes(subscription.category as any) 
+          ? subscription.category as typeof subscriptionCategories[number]
+          : "Autre";
         form.reset({
           name: subscription.name,
           price: subscription.price,
           renewalDate: new Date(subscription.renewalDate),
+          category: category,
         });
       } else {
         form.reset({
           name: '',
           price: 0,
           renewalDate: new Date(),
+          category: "Divertissement",
         });
       }
     }
@@ -104,6 +122,28 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                   <FormControl>
                     <Input placeholder="Ex: Netflix, Spotify..." {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Catégorie</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez une catégorie" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {subscriptionCategories.map(cat => (
+                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

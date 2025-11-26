@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from './ui/badge';
 
 type SubscriptionItemProps = {
   subscription: Subscription;
@@ -42,11 +43,14 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
         "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 shadow-md transition-all duration-300",
         isSoon && "border-destructive ring-2 ring-destructive/50 animate-pulse"
       )}>
-        <div className="flex-1 space-y-1">
+        <div className="flex-1 space-y-2">
           <p className="font-bold text-lg">{subscription.name}</p>
-          <p className="text-primary font-semibold text-xl">
-            {subscription.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
-          </p>
+          <div className='flex items-center gap-2'>
+            <p className="text-primary font-semibold text-xl">
+              {subscription.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
+            </p>
+            {subscription.category && <Badge variant="secondary">{subscription.category}</Badge>}
+          </div>
         </div>
         <div className="text-left md:text-right flex-shrink-0">
           <p className="text-sm text-muted-foreground">Renouvellement le</p>

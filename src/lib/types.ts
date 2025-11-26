@@ -3,4 +3,5 @@ export interface Subscription {
   name: string;
   price: number;
   renewalDate: string; // ISO string
+  category: string;
 }
