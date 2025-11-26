@@ -53,6 +53,7 @@ const formSchema = z.object({
   category: z.enum(subscriptionCategories, {
     required_error: "Veuillez sélectionner une catégorie.",
   }),
+  unsubscribeUrl: z.string().url({ message: "Veuillez entrer une URL valide." }).optional().or(z.literal('')),
 });
 
 type SubscriptionFormValues = z.infer<typeof formSchema>;
@@ -72,6 +73,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
       price: 0,
       renewalDate: undefined,
       category: undefined,
+      unsubscribeUrl: '',
     }
   });
 
@@ -86,6 +88,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           price: subscription.price,
           renewalDate: new Date(subscription.renewalDate),
           category: category,
+          unsubscribeUrl: subscription.unsubscribeUrl || '',
         });
       } else {
         form.reset({
@@ -93,6 +96,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           price: 0,
           renewalDate: new Date(),
           category: "Divertissement",
+          unsubscribeUrl: '',
         });
       }
     }
@@ -199,6 +203,19 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                       />
                     </PopoverContent>
                   </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="unsubscribeUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lien de désabonnement (optionnel)</FormLabel>
+                  <FormControl>
+                    <Input type="url" placeholder="https://..." {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

@@ -5,7 +5,7 @@ import type { Subscription } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Link as LinkIcon } from "lucide-react";
 import { differenceInDays, format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
@@ -59,6 +59,13 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
           </p>
         </div>
         <div className="flex gap-2 self-end md:self-center">
+          {subscription.unsubscribeUrl && (
+            <Button variant="outline" size="icon" asChild>
+              <a href={subscription.unsubscribeUrl} target="_blank" rel="noopener noreferrer" aria-label="Se désabonner">
+                <LinkIcon className="h-5 w-5" />
+              </a>
+            </Button>
+          )}
           <Button variant="ghost" size="icon" aria-label="Modifier l'abonnement" onClick={() => onEdit(subscription)}>
             <Edit className="h-5 w-5" />
           </Button>
