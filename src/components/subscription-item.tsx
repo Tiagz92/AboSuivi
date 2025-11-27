@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Edit, Trash2, Link as LinkIcon, AlertTriangle } from "lucide-react";
-import { differenceInDays, format, subMonths } from 'date-fns';
+import { differenceInDays, format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
   AlertDialog,
@@ -40,11 +40,13 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
   let cancellationDeadline: Date | null = null;
   let daysUntilCancellationDeadline: number | null = null;
   let isCancellationUrgent = false;
+  let isCancellationDeadlinePassed = false;
 
-  if (subscription.cancellationNoticeMonths && subscription.cancellationNoticeMonths > 0) {
-    cancellationDeadline = subMonths(renewalDate, subscription.cancellationNoticeMonths);
+  if (subscription.cancellationDeadline) {
+    cancellationDeadline = new Date(subscription.cancellationDeadline);
     daysUntilCancellationDeadline = differenceInDays(cancellationDeadline, today);
     isCancellationUrgent = daysUntilCancellationDeadline >= 0 && daysUntilCancellationDeadline <= 7;
+    isCancellationDeadlinePassed = daysUntilCancellationDeadline < 0;
   }
 
   return (
@@ -57,7 +59,7 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
         <div className="flex-1 space-y-2">
           <p className="font-bold text-lg flex items-center gap-2">
             <span>{subscription.name}</span>
-            {cancellationDeadline && differenceInDays(cancellationDeadline, today) < 0 && (
+            {isCancellationDeadlinePassed && (
                <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger>
@@ -84,7 +86,7 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
               {format(renewalDate, 'dd MMMM yyyy', { locale: fr })}
             </p>
           </div>
-          {cancellationDeadline && differenceInDays(cancellationDeadline, today) >= 0 && (
+          {cancellationDeadline && !isCancellationDeadlinePassed && (
             <div>
               <p className="text-sm text-muted-foreground">Résilier avant le</p>
               <p className={cn("font-semibold", isCancellationUrgent && "text-yellow-600 dark:text-yellow-400 font-bold")}>

@@ -12,6 +12,11 @@ import { SubscriptionForm } from '@/components/subscription-form';
 import { SubscriptionsChart } from '@/components/subscriptions-chart';
 import { CategoryChart } from '@/components/category-chart';
 
+type FormData = Omit<Subscription, 'id' | 'renewalDate' | 'cancellationDeadline'> & {
+    renewalDate: Date;
+    cancellationDeadline?: Date;
+};
+
 export default function AboSuiviClient() {
   const [subscriptions, setSubscriptions] = useLocalStorage<Subscription[]>('abo-suivi-subscriptions', []);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -31,17 +36,23 @@ export default function AboSuiviClient() {
     setSubscriptions(prev => prev.filter(s => s.id !== id));
   };
 
-  const handleFormSubmit = (data: Omit<Subscription, 'id' | 'renewalDate'> & { renewalDate: Date }) => {
+  const handleFormSubmit = (data: FormData) => {
+    const subscriptionData = {
+      ...data,
+      renewalDate: data.renewalDate.toISOString(),
+      cancellationDeadline: data.cancellationDeadline?.toISOString(),
+    };
+
     if (editingSubscription) {
       setSubscriptions(prev => prev.map(s => 
         s.id === editingSubscription.id 
-          ? { ...s, ...data, renewalDate: data.renewalDate.toISOString() } 
+          ? { ...s, ...subscriptionData } 
           : s
       ));
     } else {
       setSubscriptions(prev => [
         ...prev, 
-        { ...data, id: crypto.randomUUID(), renewalDate: data.renewalDate.toISOString() }
+        { ...subscriptionData, id: crypto.randomUUID() }
       ]);
     }
     setIsFormOpen(false);

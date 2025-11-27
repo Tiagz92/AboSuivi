@@ -5,5 +5,5 @@ export interface Subscription {
   renewalDate: string; // ISO string
   category: string;
   unsubscribeUrl?: string;
-  cancellationNoticeMonths?: number;
+  cancellationDeadline?: string; // ISO string
 }

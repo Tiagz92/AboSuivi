@@ -56,7 +56,7 @@ const formSchema = z.object({
     required_error: "Veuillez sélectionner une catégorie.",
   }),
   unsubscribeUrl: z.string().url({ message: "Veuillez entrer une URL valide." }).optional().or(z.literal('')),
-  cancellationNoticeMonths: z.coerce.number().int().min(0, "Le délai doit être un nombre positif.").optional(),
+  cancellationDeadline: z.date().optional(),
 });
 
 type SubscriptionFormValues = z.infer<typeof formSchema>;
@@ -80,7 +80,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
       renewalDate: undefined,
       category: undefined,
       unsubscribeUrl: '',
-      cancellationNoticeMonths: 0,
+      cancellationDeadline: undefined,
     }
   });
 
@@ -96,7 +96,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           renewalDate: new Date(subscription.renewalDate),
           category: category,
           unsubscribeUrl: subscription.unsubscribeUrl || '',
-          cancellationNoticeMonths: subscription.cancellationNoticeMonths || 0,
+          cancellationDeadline: subscription.cancellationDeadline ? new Date(subscription.cancellationDeadline) : undefined,
         });
       } else {
         form.reset({
@@ -105,7 +105,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           renewalDate: new Date(),
           category: "Divertissement",
           unsubscribeUrl: '',
-          cancellationNoticeMonths: 0,
+          cancellationDeadline: undefined,
         });
       }
     }
@@ -252,13 +252,39 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
               />
               <FormField
                 control={form.control}
-                name="cancellationNoticeMonths"
+                name="cancellationDeadline"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Délai résil. (mois)</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="1" min="0" placeholder="Ex: 2" {...field} />
-                    </FormControl>
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Date limite de résiliation</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP", { locale: fr })
+                            ) : (
+                              <span>Choisissez une date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          initialFocus
+                          locale={fr}
+                        />
+                      </PopoverContent>
+                    </Popover>
                     <FormMessage />
                   </FormItem>
                 )}
