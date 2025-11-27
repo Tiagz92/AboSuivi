@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Edit, Trash2, Link as LinkIcon, AlertTriangle } from "lucide-react";
-import { differenceInDays, format, subDays } from 'date-fns';
+import { differenceInDays, format, subMonths } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
   AlertDialog,
@@ -41,8 +41,8 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
   let daysUntilCancellationDeadline: number | null = null;
   let isCancellationUrgent = false;
 
-  if (subscription.cancellationNoticeDays && subscription.cancellationNoticeDays > 0) {
-    cancellationDeadline = subDays(renewalDate, subscription.cancellationNoticeDays);
+  if (subscription.cancellationNoticeMonths && subscription.cancellationNoticeMonths > 0) {
+    cancellationDeadline = subMonths(renewalDate, subscription.cancellationNoticeMonths);
     daysUntilCancellationDeadline = differenceInDays(cancellationDeadline, today);
     isCancellationUrgent = daysUntilCancellationDeadline >= 0 && daysUntilCancellationDeadline <= 7;
   }

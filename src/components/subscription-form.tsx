@@ -56,7 +56,7 @@ const formSchema = z.object({
     required_error: "Veuillez sélectionner une catégorie.",
   }),
   unsubscribeUrl: z.string().url({ message: "Veuillez entrer une URL valide." }).optional().or(z.literal('')),
-  cancellationNoticeDays: z.coerce.number().int().min(0, "Le délai doit être un nombre positif.").optional(),
+  cancellationNoticeMonths: z.coerce.number().int().min(0, "Le délai doit être un nombre positif.").optional(),
 });
 
 type SubscriptionFormValues = z.infer<typeof formSchema>;
@@ -80,7 +80,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
       renewalDate: undefined,
       category: undefined,
       unsubscribeUrl: '',
-      cancellationNoticeDays: 0,
+      cancellationNoticeMonths: 0,
     }
   });
 
@@ -96,7 +96,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           renewalDate: new Date(subscription.renewalDate),
           category: category,
           unsubscribeUrl: subscription.unsubscribeUrl || '',
-          cancellationNoticeDays: subscription.cancellationNoticeDays || 0,
+          cancellationNoticeMonths: subscription.cancellationNoticeMonths || 0,
         });
       } else {
         form.reset({
@@ -105,7 +105,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           renewalDate: new Date(),
           category: "Divertissement",
           unsubscribeUrl: '',
-          cancellationNoticeDays: 0,
+          cancellationNoticeMonths: 0,
         });
       }
     }
@@ -252,12 +252,12 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
               />
               <FormField
                 control={form.control}
-                name="cancellationNoticeDays"
+                name="cancellationNoticeMonths"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Délai résiliation (j)</FormLabel>
+                    <FormLabel>Délai résil. (mois)</FormLabel>
                     <FormControl>
-                      <Input type="number" step="1" min="0" placeholder="Ex: 30" {...field} />
+                      <Input type="number" step="1" min="0" placeholder="Ex: 2" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
