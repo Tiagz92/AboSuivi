@@ -11,16 +11,15 @@ import { SubscriptionList } from '@/components/subscription-list';
 import { SubscriptionForm } from '@/components/subscription-form';
 import { SubscriptionsChart } from '@/components/subscriptions-chart';
 import { CategoryChart } from '@/components/category-chart';
+import { useToast } from '@/hooks/use-toast';
 
-type FormData = Omit<Subscription, 'id' | 'renewalDate' | 'cancellationDeadline'> & {
-    renewalDate: Date;
-    cancellationDeadline?: Date;
-};
+type FormData = Omit<Subscription, 'id'>;
 
 export default function AboSuiviClient() {
   const [subscriptions, setSubscriptions] = useLocalStorage<Subscription[]>('abo-suivi-subscriptions', []);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
+  const { toast } = useToast();
 
   const handleAdd = () => {
     setEditingSubscription(null);
@@ -37,26 +36,75 @@ export default function AboSuiviClient() {
   };
 
   const handleFormSubmit = (data: FormData) => {
-    const subscriptionData = {
-      ...data,
-      renewalDate: data.renewalDate.toISOString(),
-      cancellationDeadline: data.cancellationDeadline?.toISOString(),
-    };
-
     if (editingSubscription) {
       setSubscriptions(prev => prev.map(s => 
         s.id === editingSubscription.id 
-          ? { ...subscriptionData, id: editingSubscription.id } 
+          ? { ...data, id: editingSubscription.id } 
           : s
       ));
     } else {
       setSubscriptions(prev => [
         ...prev, 
-        { ...subscriptionData, id: crypto.randomUUID() }
+        { ...data, id: crypto.randomUUID() }
       ]);
     }
     setIsFormOpen(false);
     setEditingSubscription(null);
+  };
+
+  const handleExport = () => {
+    if (subscriptions.length === 0) {
+        toast({
+            title: "Rien à exporter",
+            description: "Ajoutez d'abord des abonnements.",
+            variant: "destructive"
+        });
+        return;
+    }
+    const dataStr = JSON.stringify(subscriptions, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = 'subscriptions.json';
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+    toast({
+        title: "Exportation réussie",
+        description: "Vos abonnements ont été sauvegardés dans subscriptions.json."
+    });
+  };
+
+  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const fileReader = new FileReader();
+    if (event.target.files && event.target.files[0]) {
+        fileReader.readAsText(event.target.files[0], "UTF-8");
+        fileReader.onload = e => {
+            try {
+                const importedSubs = JSON.parse(e.target?.result as string) as Subscription[];
+                // Basic validation
+                if (Array.isArray(importedSubs) && importedSubs.every(s => s.id && s.name && s.price && s.renewalDate)) {
+                    setSubscriptions(importedSubs);
+                    toast({
+                        title: "Importation réussie",
+                        description: `${importedSubs.length} abonnements ont été chargés.`,
+                    });
+                } else {
+                    throw new Error("Invalid file format");
+                }
+            } catch (error) {
+                toast({
+                    title: "Erreur d'importation",
+                    description: "Le fichier est invalide ou corrompu. Veuillez vérifier son format.",
+                    variant: "destructive"
+                });
+            } finally {
+                // Reset file input to allow re-importing the same file
+                event.target.value = '';
+            }
+        };
+    }
   };
 
   const monthlyTotal = useMemo(() => {
@@ -106,7 +154,11 @@ export default function AboSuiviClient() {
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl">
-      <AppHeader onAddSubscription={handleAdd} />
+      <AppHeader
+        onAddSubscription={handleAdd}
+        onImport={handleImport}
+        onExport={handleExport}
+      />
       <div className="grid gap-8 mt-8">
         <MonthlyTotal total={monthlyTotal} />
         {subscriptions.length > 0 && (
