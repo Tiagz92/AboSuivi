@@ -7,9 +7,10 @@ type SubscriptionListProps = {
   subscriptions: Subscription[];
   onEdit: (subscription: Subscription) => void;
   onDelete: (id: string) => void;
+  onShowInstructions: (subscription: Subscription) => void;
 };
 
-export function SubscriptionList({ subscriptions, onEdit, onDelete }: SubscriptionListProps) {
+export function SubscriptionList({ subscriptions, onEdit, onDelete, onShowInstructions }: SubscriptionListProps) {
   if (subscriptions.length === 0) {
     return (
       <Card className="text-center p-8 md:p-16 shadow-sm border-dashed">
@@ -30,7 +31,7 @@ export function SubscriptionList({ subscriptions, onEdit, onDelete }: Subscripti
     <div className="space-y-4">
         <h2 className="text-2xl font-bold font-headline">Vos Abonnements</h2>
         {sortedSubscriptions.map(sub => (
-            <SubscriptionItem key={sub.id} subscription={sub} onEdit={onEdit} onDelete={onDelete} />
+            <SubscriptionItem key={sub.id} subscription={sub} onEdit={onEdit} onDelete={onDelete} onShowInstructions={onShowInstructions}/>
         ))}
     </div>
   );

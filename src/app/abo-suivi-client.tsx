@@ -12,6 +12,7 @@ import { SubscriptionForm } from '@/components/subscription-form';
 import { SubscriptionsChart } from '@/components/subscriptions-chart';
 import { CategoryChart } from '@/components/category-chart';
 import { useToast } from '@/hooks/use-toast';
+import { UnsubscribeInstructions } from '@/components/unsubscribe-instructions';
 
 type FormData = Omit<Subscription, 'id'>;
 
@@ -19,6 +20,7 @@ export default function AboSuiviClient() {
   const [subscriptions, setSubscriptions] = useLocalStorage<Subscription[]>('abo-suivi-subscriptions', []);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
+  const [instructionsSubscription, setInstructionsSubscription] = useState<Subscription | null>(null);
   const { toast } = useToast();
 
   const handleAdd = () => {
@@ -33,6 +35,10 @@ export default function AboSuiviClient() {
 
   const handleDelete = (id: string) => {
     setSubscriptions(prev => prev.filter(s => s.id !== id));
+  };
+
+  const handleShowInstructions = (sub: Subscription) => {
+    setInstructionsSubscription(sub);
   };
 
   const handleFormSubmit = (data: FormData) => {
@@ -84,7 +90,7 @@ export default function AboSuiviClient() {
             try {
                 const importedSubs = JSON.parse(e.target?.result as string) as Subscription[];
                 // Basic validation
-                if (Array.isArray(importedSubs) && importedSubs.every(s => s.id && s.name && s.price && s.renewalDate)) {
+                if (Array.isArray(importedSubs) && importedSubs.every(s => s.id && s.name && s.price)) {
                     setSubscriptions(importedSubs);
                     toast({
                         title: "Importation réussie",
@@ -119,10 +125,12 @@ export default function AboSuiviClient() {
         label: format(date, 'MMM', { locale: fr }),
       };
     });
-
+  
     const monthlyTotals = months.map(month => {
+      const monthStart = startOfMonth(month.date);
       const total = subscriptions.reduce((acc, sub) => {
         const renewalDate = new Date(sub.renewalDate);
+        // Si l'abonnement a déjà commencé avant la fin de ce mois, on l'ajoute
         if (isBefore(renewalDate, endOfMonth(month.date))) {
           return acc + sub.price;
         }
@@ -131,7 +139,7 @@ export default function AboSuiviClient() {
       
       return { name: month.label.charAt(0).toUpperCase() + month.label.slice(1), total };
     });
-
+  
     return monthlyTotals;
   }, [subscriptions]);
 
@@ -171,6 +179,7 @@ export default function AboSuiviClient() {
           subscriptions={subscriptions}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onShowInstructions={handleShowInstructions}
         />
       </div>
       <SubscriptionForm
@@ -180,6 +189,15 @@ export default function AboSuiviClient() {
         onSubmit={handleFormSubmit}
         subscription={editingSubscription}
       />
+      {instructionsSubscription && (
+        <UnsubscribeInstructions
+            serviceName={instructionsSubscription.name}
+            isOpen={!!instructionsSubscription}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) setInstructionsSubscription(null);
+            }}
+        />
+      )}
     </div>
   );
 }
