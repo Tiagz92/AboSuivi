@@ -150,7 +150,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{subscription ? "Modifier" : "Ajouter"} un abonnement</DialogTitle>
           <DialogDescription>
@@ -207,7 +207,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="renewalDate"
@@ -238,9 +238,6 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
-                          disabled={(date) =>
-                            date < new Date(new Date().setHours(0,0,0,0))
-                          }
                           initialFocus
                           locale={fr}
                         />
@@ -304,7 +301,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                       <Input type="url" placeholder="https://..." {...field} />
                     </FormControl>
                     <Button type="button" variant="outline" size="icon" onClick={handleFindUrl} disabled={isPending}>
-                      <Sparkles className={cn("h-4 w-4", isPending && "animate-spin")} />
+                      <Sparkles className={cn("h-5 w-5", isPending && "animate-spin")} />
                       <span className="sr-only">Trouver le lien</span>
                     </Button>
                   </div>

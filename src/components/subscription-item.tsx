@@ -5,7 +5,7 @@ import type { Subscription } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Edit, Trash2, Link as LinkIcon, CheckCircle, HelpCircle } from "lucide-react";
+import { Edit, Trash2, Link as LinkIcon, CheckCircle, HelpCircle, MoreVertical } from "lucide-react";
 import { differenceInDays, format, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from './ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 type SubscriptionItemProps = {
   subscription: Subscription;
@@ -118,12 +119,23 @@ export function SubscriptionItem({ subscription, onEdit, onDelete, onShowInstruc
               </a>
             </Button>
           )}
-          <Button variant="ghost" size="icon" aria-label="Modifier l'abonnement" onClick={() => onEdit(subscription)}>
-            <Edit className="h-5 w-5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive/90" aria-label="Supprimer l'abonnement" onClick={() => setIsDeleteDialogOpen(true)}>
-            <Trash2 className="h-5 w-5" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Plus d'actions">
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onEdit(subscription)}>
+                <Edit className="mr-2 h-4 w-4" />
+                <span>Modifier</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                <Trash2 className="mr-2 h-4 w-4" />
+                <span>Supprimer</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </Card>
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
