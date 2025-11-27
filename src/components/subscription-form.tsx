@@ -255,7 +255,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                 name="cancellationDeadline"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date limite de résiliation</FormLabel>
+                    <FormLabel>Fin d'engagement le</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -269,7 +269,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                             {field.value ? (
                               format(field.value, "PPP", { locale: fr })
                             ) : (
-                              <span>Choisissez une date</span>
+                              <span>Optionnel</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>

@@ -5,8 +5,8 @@ import type { Subscription } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Edit, Trash2, Link as LinkIcon, AlertTriangle } from "lucide-react";
-import { differenceInDays, format } from 'date-fns';
+import { Edit, Trash2, Link as LinkIcon, CheckCircle } from "lucide-react";
+import { differenceInDays, format, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
   AlertDialog,
@@ -37,36 +37,31 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
   const daysUntilRenewal = differenceInDays(renewalDate, today);
   const isSoon = daysUntilRenewal >= 0 && daysUntilRenewal <= 3;
 
-  let cancellationDeadline: Date | null = null;
-  let daysUntilCancellationDeadline: number | null = null;
-  let isCancellationUrgent = false;
-  let isCancellationDeadlinePassed = false;
+  let commitmentEndDate: Date | null = null;
+  let isCommitmentOver = false;
 
   if (subscription.cancellationDeadline) {
-    cancellationDeadline = new Date(subscription.cancellationDeadline);
-    daysUntilCancellationDeadline = differenceInDays(cancellationDeadline, today);
-    isCancellationUrgent = daysUntilCancellationDeadline >= 0 && daysUntilCancellationDeadline <= 7;
-    isCancellationDeadlinePassed = daysUntilCancellationDeadline < 0;
+    commitmentEndDate = new Date(subscription.cancellationDeadline);
+    isCommitmentOver = isPast(commitmentEndDate);
   }
 
   return (
     <div>
       <Card className={cn(
         "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 shadow-sm transition-all duration-300",
-        isSoon && "border-destructive ring-2 ring-destructive/50",
-        isCancellationUrgent && !isSoon && "border-yellow-500 ring-2 ring-yellow-500/50"
+        isSoon && "border-destructive ring-2 ring-destructive/50"
       )}>
         <div className="flex-1 space-y-2">
           <p className="font-bold text-lg flex items-center gap-2">
             <span>{subscription.name}</span>
-            {isCancellationDeadlinePassed && (
+            {isCommitmentOver && (
                <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger>
-                    <AlertTriangle className="h-5 w-5 text-destructive" />
+                    <CheckCircle className="h-5 w-5 text-green-600" />
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>La date limite de résiliation est passée.</p>
+                    <p>La période d'engagement est terminée.</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -86,11 +81,11 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
               {format(renewalDate, 'dd MMMM yyyy', { locale: fr })}
             </p>
           </div>
-          {cancellationDeadline && !isCancellationDeadlinePassed && (
+          {commitmentEndDate && !isCommitmentOver && (
             <div>
-              <p className="text-sm text-muted-foreground">Résilier avant le</p>
-              <p className={cn("font-semibold", isCancellationUrgent && "text-yellow-600 dark:text-yellow-400 font-bold")}>
-                {format(cancellationDeadline, 'dd MMMM yyyy', { locale: fr })}
+              <p className="text-sm text-muted-foreground">Engagé jusqu'au</p>
+              <p className="font-semibold">
+                {format(commitmentEndDate, 'dd MMMM yyyy', { locale: fr })}
               </p>
             </div>
           )}
