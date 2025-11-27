@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Subscription } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -30,26 +30,30 @@ type SubscriptionItemProps = {
 export function SubscriptionItem({ subscription, onEdit, onDelete }: SubscriptionItemProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const renewalDate = new Date(subscription.renewalDate);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const { renewalDate, daysUntilRenewal, isSoon, commitmentEndDate, isCommitmentOver } = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-  const daysUntilRenewal = differenceInDays(renewalDate, today);
-  const isSoon = daysUntilRenewal >= 0 && daysUntilRenewal <= 3;
+    const renewalDate = subscription.renewalDate ? new Date(subscription.renewalDate) : new Date();
+    const daysUntilRenewal = differenceInDays(renewalDate, today);
+    const isSoon = daysUntilRenewal >= 0 && daysUntilRenewal <= 3;
 
-  let commitmentEndDate: Date | null = null;
-  let isCommitmentOver = false;
+    let commitmentEndDate: Date | null = null;
+    let isCommitmentOver = false;
+    if (subscription.cancellationDeadline) {
+      commitmentEndDate = new Date(subscription.cancellationDeadline);
+      isCommitmentOver = isPast(commitmentEndDate);
+    }
+    
+    return { renewalDate, daysUntilRenewal, isSoon, commitmentEndDate, isCommitmentOver };
+  }, [subscription]);
 
-  if (subscription.cancellationDeadline) {
-    commitmentEndDate = new Date(subscription.cancellationDeadline);
-    isCommitmentOver = isPast(commitmentEndDate);
-  }
 
   return (
     <div>
       <Card className={cn(
         "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 shadow-sm transition-all duration-300",
-        isSoon && "border-destructive ring-2 ring-destructive/50"
+        isSoon && "border-blue-500 ring-2 ring-blue-500/50"
       )}>
         <div className="flex-1 space-y-2">
           <p className="font-bold text-lg flex items-center gap-2">
@@ -77,7 +81,7 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
         <div className="text-left md:text-right flex-shrink-0 space-y-1">
           <div>
             <p className="text-sm text-muted-foreground">Renouvellement le</p>
-            <p className={cn("font-semibold", isSoon && "text-destructive font-bold")}>
+            <p className={cn("font-semibold", isSoon && "text-blue-600 font-bold")}>
               {format(renewalDate, 'dd MMMM yyyy', { locale: fr })}
             </p>
           </div>

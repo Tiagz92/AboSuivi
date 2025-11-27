@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { addMonths, format, startOfMonth } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { Subscription } from '@/lib/types';
@@ -46,7 +46,7 @@ export default function AboSuiviClient() {
     if (editingSubscription) {
       setSubscriptions(prev => prev.map(s => 
         s.id === editingSubscription.id 
-          ? { ...s, ...subscriptionData } 
+          ? { ...subscriptionData, id: editingSubscription.id } 
           : s
       ));
     } else {
@@ -59,9 +59,11 @@ export default function AboSuiviClient() {
     setEditingSubscription(null);
   };
 
-  const monthlyTotal = subscriptions.reduce((acc, sub) => acc + Number(sub.price || 0), 0);
+  const monthlyTotal = useMemo(() => {
+    return subscriptions.reduce((acc, sub) => acc + Number(sub.price || 0), 0);
+  }, [subscriptions]);
 
-  const getMonthlyChartData = (subscriptions: Subscription[]) => {
+  const monthlyChartData = useMemo(() => {
     const months = Array.from({ length: 12 }, (_, i) => {
       return addMonths(startOfMonth(new Date()), i);
     });
@@ -71,34 +73,35 @@ export default function AboSuiviClient() {
       const monthKey = format(month, 'yyyy-MM');
 
       const total = subscriptions.reduce((acc, sub) => {
-        const renewalDate = new Date(sub.renewalDate);
-        if (format(renewalDate, 'yyyy-MM') === monthKey) {
-          return acc + sub.price;
+        if (sub.renewalDate) {
+            const renewalDate = new Date(sub.renewalDate);
+            if (format(renewalDate, 'yyyy-MM') === monthKey) {
+            return acc + sub.price;
+            }
         }
         return acc;
       }, 0);
 
       return { name: monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1), total };
     });
-  };
+  }, [subscriptions]);
 
-  const getCategoryChartData = (subscriptions: Subscription[]) => {
+  const categoryChartData = useMemo(() => {
     const categoryTotals: { [key: string]: number } = {};
     subscriptions.forEach(sub => {
-      if (!categoryTotals[sub.category]) {
-        categoryTotals[sub.category] = 0;
+      const category = sub.category || "Autre";
+      if (!categoryTotals[category]) {
+        categoryTotals[category] = 0;
       }
-      categoryTotals[sub.category] += sub.price;
+      categoryTotals[category] += sub.price;
     });
 
     return Object.entries(categoryTotals).map(([category, total]) => ({
       name: category,
       total,
     }));
-  }
+  }, [subscriptions]);
 
-  const monthlyChartData = getMonthlyChartData(subscriptions);
-  const categoryChartData = getCategoryChartData(subscriptions);
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-4xl">

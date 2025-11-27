@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart, ResponsiveContainer } from "recharts"
+import { Pie, PieChart, ResponsiveContainer, Cell } from "recharts"
 
 import {
   Card,
@@ -17,8 +17,9 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
+import { cn } from "@/lib/utils"
 
-const chartConfig = {
+const defaultChartConfig = {
   total: {
     label: "Total",
   },
@@ -45,6 +46,25 @@ type CategoryChartProps = {
 };
 
 export function CategoryChart({ data }: CategoryChartProps) {
+  const chartConfig = React.useMemo(() => {
+    if (data.length === 0) return defaultChartConfig;
+
+    const config = data.reduce((acc, item, index) => {
+        const key = item.name as keyof typeof defaultChartConfig;
+        if (defaultChartConfig[key]) {
+            acc[key] = defaultChartConfig[key];
+        } else {
+            acc[key] = {
+                label: item.name,
+                color: `hsl(var(--chart-${(index % 5) + 1}))`
+            }
+        }
+        return acc;
+    }, {} as ChartConfig);
+
+    return {...config, total: {label: "Total"}};
+  }, [data])
+
   const chartData = data.map(item => ({...item, fill: `var(--color-${item.name})`}));
 
   return (
@@ -72,7 +92,11 @@ export function CategoryChart({ data }: CategoryChartProps) {
                 nameKey="name"
                 innerRadius={60}
                 strokeWidth={5}
-              />
+              >
+                {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                ))}
+              </Pie>
               <ChartLegend
                 content={<ChartLegendContent nameKey="name" />}
                 className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"

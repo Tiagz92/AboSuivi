@@ -93,7 +93,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
         form.reset({
           name: subscription.name,
           price: subscription.price,
-          renewalDate: new Date(subscription.renewalDate),
+          renewalDate: subscription.renewalDate ? new Date(subscription.renewalDate) : new Date(),
           category: category,
           unsubscribeUrl: subscription.unsubscribeUrl || '',
           cancellationDeadline: subscription.cancellationDeadline ? new Date(subscription.cancellationDeadline) : undefined,
@@ -103,7 +103,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           name: '',
           price: 0,
           renewalDate: new Date(),
-          category: "Divertissement",
+          category: undefined,
           unsubscribeUrl: '',
           cancellationDeadline: undefined,
         });
@@ -280,6 +280,9 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
+                           disabled={(date) =>
+                            date < new Date(new Date().setHours(0,0,0,0))
+                          }
                           initialFocus
                           locale={fr}
                         />
