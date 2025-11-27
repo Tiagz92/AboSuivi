@@ -8,7 +8,7 @@ source: .
 # The ID of the backend to be created or updated.
 id: sub-lime-backend
 # The region to deploy the backend to.
-region: us-central1
+region: europe-west1
 runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
