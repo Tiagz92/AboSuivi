@@ -56,6 +56,7 @@ const formSchema = z.object({
     required_error: "Veuillez sélectionner une catégorie.",
   }),
   unsubscribeUrl: z.string().url({ message: "Veuillez entrer une URL valide." }).optional().or(z.literal('')),
+  cancellationNoticeDays: z.coerce.number().int().min(0, "Le délai doit être un nombre positif.").optional(),
 });
 
 type SubscriptionFormValues = z.infer<typeof formSchema>;
@@ -79,6 +80,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
       renewalDate: undefined,
       category: undefined,
       unsubscribeUrl: '',
+      cancellationNoticeDays: 0,
     }
   });
 
@@ -94,6 +96,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           renewalDate: new Date(subscription.renewalDate),
           category: category,
           unsubscribeUrl: subscription.unsubscribeUrl || '',
+          cancellationNoticeDays: subscription.cancellationNoticeDays || 0,
         });
       } else {
         form.reset({
@@ -102,6 +105,7 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
           renewalDate: new Date(),
           category: "Divertissement",
           unsubscribeUrl: '',
+          cancellationNoticeDays: 0,
         });
       }
     }
@@ -203,48 +207,63 @@ export function SubscriptionForm({ isOpen, onOpenChange, onSubmit, subscription 
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="renewalDate"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Prochaine date de renouvellement</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP", { locale: fr })
-                          ) : (
-                            <span>Choisissez une date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) =>
-                          date < new Date(new Date().setHours(0,0,0,0))
-                        }
-                        initialFocus
-                        locale={fr}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="renewalDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Prochain renouvellement</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP", { locale: fr })
+                            ) : (
+                              <span>Choisissez une date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) =>
+                            date < new Date(new Date().setHours(0,0,0,0))
+                          }
+                          initialFocus
+                          locale={fr}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="cancellationNoticeDays"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Délai résiliation (j)</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="1" min="0" placeholder="Ex: 30" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="unsubscribeUrl"

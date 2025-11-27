@@ -5,8 +5,8 @@ import type { Subscription } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Edit, Trash2, Link as LinkIcon } from "lucide-react";
-import { differenceInDays, format } from 'date-fns';
+import { Edit, Trash2, Link as LinkIcon, AlertTriangle } from "lucide-react";
+import { differenceInDays, format, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
   AlertDialog,
@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from './ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 type SubscriptionItemProps = {
   subscription: Subscription;
@@ -34,17 +35,41 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
   today.setHours(0, 0, 0, 0);
 
   const daysUntilRenewal = differenceInDays(renewalDate, today);
-  
   const isSoon = daysUntilRenewal >= 0 && daysUntilRenewal <= 3;
 
+  let cancellationDeadline: Date | null = null;
+  let daysUntilCancellationDeadline: number | null = null;
+  let isCancellationUrgent = false;
+
+  if (subscription.cancellationNoticeDays && subscription.cancellationNoticeDays > 0) {
+    cancellationDeadline = subDays(renewalDate, subscription.cancellationNoticeDays);
+    daysUntilCancellationDeadline = differenceInDays(cancellationDeadline, today);
+    isCancellationUrgent = daysUntilCancellationDeadline >= 0 && daysUntilCancellationDeadline <= 7;
+  }
+
   return (
-    <>
+    <div>
       <Card className={cn(
         "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 shadow-md transition-all duration-300",
-        isSoon && "border-destructive ring-2 ring-destructive/50 animate-pulse"
+        isSoon && "border-destructive ring-2 ring-destructive/50",
+        isCancellationUrgent && !isSoon && "border-yellow-500 ring-2 ring-yellow-500/50"
       )}>
         <div className="flex-1 space-y-2">
-          <p className="font-bold text-lg">{subscription.name}</p>
+          <p className="font-bold text-lg flex items-center gap-2">
+            <span>{subscription.name}</span>
+            {cancellationDeadline && differenceInDays(cancellationDeadline, today) < 0 && (
+               <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <AlertTriangle className="h-5 w-5 text-destructive" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>La date limite de résiliation est passée.</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+          </p>
           <div className='flex items-center gap-2'>
             <p className="text-primary font-semibold text-xl">
               {subscription.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
@@ -52,11 +77,21 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
             {subscription.category && <Badge variant="secondary">{subscription.category}</Badge>}
           </div>
         </div>
-        <div className="text-left md:text-right flex-shrink-0">
-          <p className="text-sm text-muted-foreground">Renouvellement le</p>
-          <p className={cn("font-semibold", isSoon && "text-destructive font-bold")}>
-            {format(renewalDate, 'dd MMMM yyyy', { locale: fr })}
-          </p>
+        <div className="text-left md:text-right flex-shrink-0 space-y-1">
+          <div>
+            <p className="text-sm text-muted-foreground">Renouvellement le</p>
+            <p className={cn("font-semibold", isSoon && "text-destructive font-bold")}>
+              {format(renewalDate, 'dd MMMM yyyy', { locale: fr })}
+            </p>
+          </div>
+          {cancellationDeadline && differenceInDays(cancellationDeadline, today) >= 0 && (
+            <div>
+              <p className="text-sm text-muted-foreground">Résilier avant le</p>
+              <p className={cn("font-semibold", isCancellationUrgent && "text-yellow-600 dark:text-yellow-400 font-bold")}>
+                {format(cancellationDeadline, 'dd MMMM yyyy', { locale: fr })}
+              </p>
+            </div>
+          )}
         </div>
         <div className="flex gap-2 self-end md:self-center">
           {subscription.unsubscribeUrl && (
@@ -90,6 +125,6 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </div>
   );
 }
