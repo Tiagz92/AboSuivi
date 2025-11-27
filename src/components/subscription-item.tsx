@@ -5,8 +5,8 @@ import type { Subscription } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Edit, Trash2, Link as LinkIcon, CheckCircle, HelpCircle, AlertTriangle, Clock } from "lucide-react";
-import { differenceInDays, format, isFuture, isPast, isToday } from 'date-fns';
+import { Edit, Trash2, Link as LinkIcon, CheckCircle, HelpCircle } from "lucide-react";
+import { differenceInDays, format, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import {
   AlertDialog,
@@ -36,18 +36,14 @@ export function SubscriptionItem({ subscription, onEdit, onDelete, onShowInstruc
     daysUntilRenewal, 
     isRenewalSoon,
     commitmentEndDate, 
-    isCommitmentOver,
-    cancellationDeadline,
-    isCancellationUrgent,
-    isCancellationLate,
-    cancellationInfo
+    isCommitmentOver
   } = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const renewalDate = new Date(subscription.renewalDate);
     const daysUntilRenewal = differenceInDays(renewalDate, today);
-    const isRenewalSoon = daysUntilRenewal >= 0 && daysUntilRenewal <= 7;
+    const isRenewalSoon = daysUntilRenewal >= 0 && daysUntilRenewal <= 3;
 
     let commitmentEndDate: Date | null = null;
     let isCommitmentOver = false;
@@ -56,49 +52,21 @@ export function SubscriptionItem({ subscription, onEdit, onDelete, onShowInstruc
       isCommitmentOver = isPast(commitmentEndDate);
     }
     
-    let cancellationDeadline: Date | null = null;
-    let isCancellationUrgent = false;
-    let isCancellationLate = false;
-    let cancellationInfo = "";
-
-    if (subscription.cancellationNoticePeriod && subscription.renewalDate) {
-        cancellationDeadline = new Date(new Date(subscription.renewalDate).setMonth(new Date(subscription.renewalDate).getMonth() - subscription.cancellationNoticePeriod));
-        
-        if (isFuture(cancellationDeadline) || isToday(cancellationDeadline)) {
-            const daysLeft = differenceInDays(cancellationDeadline, today);
-            if (daysLeft <= 7) {
-                isCancellationUrgent = true;
-                cancellationInfo = `Résiliez avant le ${format(cancellationDeadline, 'dd/MM/yyyy')} !`;
-            } else {
-                cancellationInfo = `Date limite de résiliation: ${format(cancellationDeadline, 'dd/MM/yyyy')}`;
-            }
-        } else {
-            isCancellationLate = true;
-            cancellationInfo = `Date limite de résiliation dépassée (${format(cancellationDeadline, 'dd/MM/yyyy')})`;
-        }
-    }
-
     return { 
       renewalDate, 
       daysUntilRenewal, 
       isRenewalSoon, 
       commitmentEndDate, 
-      isCommitmentOver,
-      cancellationDeadline,
-      isCancellationUrgent,
-      isCancellationLate,
-      cancellationInfo
+      isCommitmentOver
     };
   }, [subscription]);
 
 
   return (
-    <div>
+    <>
       <Card className={cn(
-        "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 transition-all duration-300",
-        isRenewalSoon && "border-blue-500/50",
-        isCancellationUrgent && "border-yellow-500/50",
-        isCancellationLate && "border-red-500/50"
+        "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 transition-shadow hover:shadow-md",
+        isRenewalSoon && "border-primary/50"
       )}>
         <div className="flex-1 space-y-2">
           <p className="font-bold text-lg flex items-center gap-2">
@@ -122,31 +90,11 @@ export function SubscriptionItem({ subscription, onEdit, onDelete, onShowInstruc
             </p>
             {subscription.category && <Badge variant="secondary">{subscription.category}</Badge>}
           </div>
-          {cancellationInfo && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                    <div className={cn("flex items-center gap-1 text-xs cursor-default", {
-                        "text-yellow-600": isCancellationUrgent,
-                        "text-red-600": isCancellationLate,
-                        "text-muted-foreground": !isCancellationUrgent && !isCancellationLate,
-                    })}>
-                        {isCancellationUrgent && <Clock className="h-3 w-3" />}
-                        {isCancellationLate && <AlertTriangle className="h-3 w-3" />}
-                        <span>{cancellationInfo}</span>
-                    </div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Basé sur un préavis de {subscription.cancellationNoticePeriod} mois avant le renouvellement.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
         </div>
         <div className="text-left md:text-right flex-shrink-0 space-y-1">
           <div>
             <p className="text-sm text-muted-foreground">Renouvellement le</p>
-            <p className={cn("font-semibold", isRenewalSoon && "text-blue-600")}>
+            <p className={cn("font-semibold", isRenewalSoon && "text-primary")}>
               {format(renewalDate, 'dd MMMM yyyy', { locale: fr })}
             </p>
           </div>
@@ -194,6 +142,6 @@ export function SubscriptionItem({ subscription, onEdit, onDelete, onShowInstruc
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }
