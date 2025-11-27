@@ -1,3 +1,11 @@
 {
-  "apphosting": {}
+  "apphosting": {
+    "source": ".",
+    "region": "us-central1",
+    "requiredAPIs": [
+      {
+        "api": "firebaseapphosting.googleapis.com"
+      }
+    ]
+  }
 }
