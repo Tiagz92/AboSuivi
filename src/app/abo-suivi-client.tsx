@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { addMonths, format, startOfMonth } from 'date-fns';
+import { addMonths, format, startOfMonth, isBefore, endOfMonth } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { Subscription } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -65,25 +65,26 @@ export default function AboSuiviClient() {
 
   const monthlyChartData = useMemo(() => {
     const months = Array.from({ length: 12 }, (_, i) => {
-      return addMonths(startOfMonth(new Date()), i);
+      const date = addMonths(new Date(), i);
+      return {
+        date,
+        label: format(date, 'MMM', { locale: fr }),
+      };
     });
 
-    return months.map(month => {
-      const monthLabel = format(month, 'MMM', { locale: fr });
-      const monthKey = format(month, 'yyyy-MM');
-
+    const monthlyTotals = months.map(month => {
       const total = subscriptions.reduce((acc, sub) => {
-        if (sub.renewalDate) {
-            const renewalDate = new Date(sub.renewalDate);
-            if (format(renewalDate, 'yyyy-MM') === monthKey) {
-            return acc + sub.price;
-            }
+        const renewalDate = new Date(sub.renewalDate);
+        if (isBefore(renewalDate, endOfMonth(month.date))) {
+          return acc + sub.price;
         }
         return acc;
       }, 0);
-
-      return { name: monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1), total };
+      
+      return { name: month.label.charAt(0).toUpperCase() + month.label.slice(1), total };
     });
+
+    return monthlyTotals;
   }, [subscriptions]);
 
   const categoryChartData = useMemo(() => {
