@@ -13,7 +13,7 @@ type SubscriptionListProps = {
 export function SubscriptionList({ subscriptions, onEdit, onDelete, onShowInstructions }: SubscriptionListProps) {
   if (subscriptions.length === 0) {
     return (
-      <Card className="text-center p-8 md:p-16 shadow-sm border-dashed">
+      <Card className="text-center p-8 md:p-16 shadow-none border-dashed">
         <CardContent className="flex flex-col items-center justify-center gap-4">
           <List className="w-16 h-16 text-muted-foreground/50" />
           <div className="space-y-1">
