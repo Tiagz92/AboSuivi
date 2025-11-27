@@ -65,8 +65,8 @@ export function SubscriptionItem({ subscription, onEdit, onDelete, onShowInstruc
   return (
     <>
       <Card className={cn(
-        "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 transition-shadow hover:shadow-md",
-        isRenewalSoon && "border-primary/50"
+        "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 transition-shadow hover:shadow-lg",
+        isRenewalSoon && "ring-2 ring-primary/50"
       )}>
         <div className="flex-1 space-y-2">
           <p className="font-bold text-lg flex items-center gap-2">
@@ -85,7 +85,7 @@ export function SubscriptionItem({ subscription, onEdit, onDelete, onShowInstruc
             )}
           </p>
           <div className='flex items-center flex-wrap gap-2'>
-            <p className="text-primary font-semibold text-xl">
+            <p className="text-foreground font-semibold text-xl">
               {subscription.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
             </p>
             {subscription.category && <Badge variant="secondary">{subscription.category}</Badge>}

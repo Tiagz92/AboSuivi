@@ -6,7 +6,7 @@ type MonthlyTotalProps = {
 
 export function MonthlyTotal({ total }: MonthlyTotalProps) {
   return (
-    <Card className="shadow-sm bg-card overflow-hidden">
+    <Card className="shadow-md bg-card overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Mensuel</CardTitle>
             <svg

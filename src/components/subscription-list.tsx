@@ -29,7 +29,7 @@ export function SubscriptionList({ subscriptions, onEdit, onDelete, onShowInstru
 
   return (
     <div className="space-y-4">
-        <h2 className="text-2xl font-bold font-headline">Vos Abonnements</h2>
+        <h2 className="text-2xl font-bold">Vos Abonnements</h2>
         {sortedSubscriptions.map(sub => (
             <SubscriptionItem key={sub.id} subscription={sub} onEdit={onEdit} onDelete={onDelete} onShowInstructions={onShowInstructions}/>
         ))}
