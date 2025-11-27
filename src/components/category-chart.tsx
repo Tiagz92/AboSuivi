@@ -48,7 +48,7 @@ export function CategoryChart({ data }: CategoryChartProps) {
   const chartData = data.map(item => ({...item, fill: `var(--color-${item.name})`}));
 
   return (
-    <Card className="flex flex-col shadow-lg">
+    <Card className="flex flex-col shadow-sm">
       <CardHeader>
         <CardTitle>Répartition par catégorie</CardTitle>
       </CardHeader>

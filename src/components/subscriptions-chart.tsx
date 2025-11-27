@@ -17,7 +17,7 @@ type SubscriptionsChartProps = {
 
 export function SubscriptionsChart({ data }: SubscriptionsChartProps) {
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-sm">
       <CardHeader>
         <CardTitle>Dépenses prévues sur 12 mois</CardTitle>
       </CardHeader>

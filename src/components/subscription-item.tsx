@@ -50,7 +50,7 @@ export function SubscriptionItem({ subscription, onEdit, onDelete }: Subscriptio
   return (
     <div>
       <Card className={cn(
-        "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 shadow-md transition-all duration-300",
+        "flex flex-col md:flex-row items-start md:items-center justify-between p-4 gap-4 shadow-sm transition-all duration-300",
         isSoon && "border-destructive ring-2 ring-destructive/50",
         isCancellationUrgent && !isSoon && "border-yellow-500 ring-2 ring-yellow-500/50"
       )}>
